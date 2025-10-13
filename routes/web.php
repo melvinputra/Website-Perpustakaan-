@@ -1,0 +1,94 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PetugasController;
+use App\Http\Controllers\AnggotaController;
+
+// Landing Page
+Route::get('/', function () {
+    return view('landing');
+})->name('landing');
+
+// Auth Routes - Admin
+Route::prefix('admin')->group(function () {
+    Route::get('/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
+    Route::post('/login', [AuthController::class, 'loginAdmin'])->name('admin.login.post');
+});
+
+// Auth Routes - Petugas
+Route::prefix('petugas')->group(function () {
+    Route::get('/login', [AuthController::class, 'showPetugasLogin'])->name('petugas.login');
+    Route::post('/login', [AuthController::class, 'loginPetugas'])->name('petugas.login.post');
+});
+
+// Auth Routes - Anggota
+Route::prefix('anggota')->group(function () {
+    Route::get('/login', [AuthController::class, 'showAnggotaLogin'])->name('anggota.login');
+    Route::post('/login', [AuthController::class, 'loginAnggota'])->name('anggota.login.post');
+    Route::get('/register', [AuthController::class, 'showAnggotaRegister'])->name('anggota.register');
+    Route::post('/register', [AuthController::class, 'registerAnggota'])->name('anggota.register.post');
+});
+
+// Logout Route
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Admin Routes
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/reports', [AdminController::class, 'reports'])->name('admin.reports');
+    
+    // Books Management
+    Route::get('/books', [AdminController::class, 'books'])->name('admin.books');
+    Route::get('/books/create', [AdminController::class, 'createBook'])->name('admin.books.create');
+    Route::post('/books', [AdminController::class, 'storeBook'])->name('admin.books.store');
+    Route::get('/books/{book}/edit', [AdminController::class, 'editBook'])->name('admin.books.edit');
+    Route::put('/books/{book}', [AdminController::class, 'updateBook'])->name('admin.books.update');
+    Route::delete('/books/{book}', [AdminController::class, 'destroyBook'])->name('admin.books.destroy');
+    
+    // Users Management
+    Route::get('/users', [AdminController::class, 'users'])->name('admin.users');
+    Route::get('/users/create', [AdminController::class, 'createUser'])->name('admin.users.create');
+    Route::post('/users', [AdminController::class, 'storeUser'])->name('admin.users.store');
+    Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('admin.users.edit');
+    Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('admin.users.update');
+    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
+});
+
+// Petugas Routes
+Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->group(function () {
+    Route::get('/dashboard', [PetugasController::class, 'dashboard'])->name('petugas.dashboard');
+    Route::get('/borrowings', [PetugasController::class, 'borrowings'])->name('petugas.borrowings');
+    Route::post('/borrowings/{id}/approve', [PetugasController::class, 'approveBorrowing'])->name('petugas.borrowings.approve');
+    Route::post('/borrowings/{id}/reject', [PetugasController::class, 'rejectBorrowing'])->name('petugas.borrowings.reject');
+    Route::post('/borrowings/{id}/return', [PetugasController::class, 'returnBook'])->name('petugas.borrowings.return');
+    
+    // Announcements
+    Route::get('/announcements', [PetugasController::class, 'announcements'])->name('petugas.announcements');
+    Route::get('/announcements/create', [PetugasController::class, 'createAnnouncement'])->name('petugas.announcements.create');
+    Route::post('/announcements', [PetugasController::class, 'storeAnnouncement'])->name('petugas.announcements.store');
+    Route::get('/announcements/{announcement}/edit', [PetugasController::class, 'editAnnouncement'])->name('petugas.announcements.edit');
+    Route::put('/announcements/{announcement}', [PetugasController::class, 'updateAnnouncement'])->name('petugas.announcements.update');
+    Route::delete('/announcements/{announcement}', [PetugasController::class, 'destroyAnnouncement'])->name('petugas.announcements.destroy');
+    
+    // Members
+    Route::get('/members', [PetugasController::class, 'members'])->name('petugas.members');
+    Route::get('/members/{id}', [PetugasController::class, 'memberDetail'])->name('petugas.members.detail');
+    
+    // Reports
+    Route::get('/reports', [PetugasController::class, 'reports'])->name('petugas.reports');
+    Route::get('/laporan-buku-dipinjam', [PetugasController::class, 'laporanBukuDipinjam'])->name('petugas.laporan.buku-dipinjam');
+    Route::get('/laporan-belum-kembali', [PetugasController::class, 'laporanBelumKembali'])->name('petugas.laporan.belum-kembali');
+});
+
+// Anggota Routes
+Route::middleware(['auth', 'role:anggota'])->prefix('anggota')->group(function () {
+    Route::get('/dashboard', [AnggotaController::class, 'dashboard'])->name('anggota.dashboard');
+    Route::get('/catalog', [AnggotaController::class, 'catalog'])->name('anggota.catalog');
+    Route::get('/books/{id}', [AnggotaController::class, 'bookDetail'])->name('anggota.books.detail');
+    Route::post('/books/{id}/borrow', [AnggotaController::class, 'borrowBook'])->name('anggota.books.borrow');
+    Route::get('/history', [AnggotaController::class, 'history'])->name('anggota.history');
+    Route::get('/unreturned', [AnggotaController::class, 'unreturned'])->name('anggota.unreturned');
+    Route::get('/report', [AnggotaController::class, 'report'])->name('anggota.report');
+});
