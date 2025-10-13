@@ -52,12 +52,54 @@ class AnggotaController extends Controller
         return view('anggota.catalog', compact('books', 'categories'));
     }
 
-    public function bookDetail(Book $book)
+    public function bookDetail($id)
     {
+        $book = Book::findOrFail($id);
         return view('anggota.book-detail', compact('book'));
     }
 
     // Borrowing Request
+    public function borrowBook(Request $request, $id)
+    {
+        $book = Book::findOrFail($id);
+        
+        if ($book->available < 1) {
+            return back()->with('error', 'Buku tidak tersedia untuk dipinjam.');
+        }
+
+        // Check if user already has pending or active borrowing for this book
+        $existingBorrowing = Borrowing::where('user_id', auth()->id())
+            ->where('book_id', $book->id)
+            ->whereIn('status', ['pending', 'approved'])
+            ->first();
+
+        if ($existingBorrowing) {
+            return back()->with('error', 'Anda sudah memiliki permintaan peminjaman untuk buku ini.');
+        }
+
+        $validated = $request->validate([
+            'due_date' => 'required|date|after:today',
+            'terms_accepted' => 'required|accepted',
+        ], [
+            'terms_accepted.required' => 'Anda harus menyetujui syarat dan ketentuan.',
+            'terms_accepted.accepted' => 'Anda harus menyetujui syarat dan ketentuan.',
+        ]);
+
+        // Create borrowing request with notification
+        $borrowing = Borrowing::create([
+            'user_id' => auth()->id(),
+            'book_id' => $book->id,
+            'borrow_date' => now(),
+            'due_date' => $validated['due_date'],
+            'status' => 'pending',
+            'terms_accepted' => true,
+            'notified_at' => now(), // Mark as notified
+        ]);
+
+        return back()->with('success', 'Permintaan peminjaman berhasil dikirim. Petugas akan segera memproses permintaan Anda.');
+    }
+
+    // Borrowing Request (old method - keeping for compatibility)
     public function requestBorrowing(Request $request, Book $book)
     {
         if ($book->available < 1) {

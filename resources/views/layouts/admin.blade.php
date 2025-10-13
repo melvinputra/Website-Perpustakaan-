@@ -74,7 +74,7 @@
         .sidebar-menu {
             padding: 20px 15px;
             overflow-y: auto;
-            height: calc(100vh - 200px);
+            height: calc(100vh - 250px);
         }
 
         .sidebar-menu::-webkit-scrollbar {
@@ -130,7 +130,7 @@
             font-size: 0.95rem;
         }
 
-        .sidebar-footer {
+        .sidebar-user {
             position: absolute;
             bottom: 0;
             left: 0;
@@ -140,35 +140,58 @@
             background: rgba(0, 0, 0, 0.2);
         }
 
-        .admin-profile {
+        .user-info {
             display: flex;
             align-items: center;
             gap: 12px;
-            color: white;
+            margin-bottom: 15px;
         }
 
-        .admin-avatar {
-            width: 40px;
-            height: 40px;
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
             background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
+            color: white;
             font-weight: 700;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
         }
 
-        .admin-info h6 {
+        .user-details h6 {
             margin: 0;
+            color: white;
             font-size: 0.9rem;
-            font-weight: 700;
+            font-weight: 600;
         }
 
-        .admin-info p {
+        .user-details p {
             margin: 0;
             font-size: 0.75rem;
-            opacity: 0.7;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
         }
 
         /* Main Content */
@@ -391,16 +414,23 @@
             </a>
         </div>
 
-        <div class="sidebar-footer">
-            <div class="admin-profile">
-                <div class="admin-avatar">
+        <div class="sidebar-user">
+            <div class="user-info">
+                <div class="user-avatar">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
-                <div class="admin-info">
+                <div class="user-details">
                     <h6>{{ auth()->user()->name }}</h6>
                     <p>Administrator</p>
                 </div>
             </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
         </div>
     </div>
 
@@ -416,24 +446,6 @@
                 <div class="topbar-time">
                     <i class="fas fa-clock"></i>
                     <span id="currentTime"></span>
-                </div>
-                <div class="user-menu dropdown">
-                    <button class="user-menu-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                        <div class="user-menu-avatar">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                        </div>
-                        <span class="user-menu-name">{{ auth()->user()->name }}</span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="dropdown-item">
-                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
                 </div>
             </div>
         </div>

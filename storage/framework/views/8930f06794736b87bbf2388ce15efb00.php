@@ -92,7 +92,7 @@
 <div class="modal fade" id="borrowModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form action="<?php echo e(route('anggota.book.borrow', $book)); ?>" method="POST" id="borrowForm">
+            <form action="<?php echo e(route('anggota.books.borrow', $book->id)); ?>" method="POST" id="borrowForm">
                 <?php echo csrf_field(); ?>
                 <div class="modal-header bg-success text-white">
                     <h5 class="modal-title">Ajukan Peminjaman Buku</h5>
