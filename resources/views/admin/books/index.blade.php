@@ -123,23 +123,30 @@
         color: #334155;
     }
 
-    .book-cover-thumb {
+    .book-cover-thumb-container {
         width: 50px;
         height: 70px;
-        object-fit: cover;
         border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+        position: relative;
+    }
+
+    .book-cover-thumb {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
     .book-cover-placeholder {
-        width: 50px;
-        height: 70px;
-        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 8px;
-        color: #64748b;
+        color: white;
     }
 
     .badge-modern {
@@ -287,13 +294,15 @@
                         <span class="badge-modern badge-id">{{ $book->id }}</span>
                     </td>
                     <td>
-                        @if($book->cover_image)
-                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="book-cover-thumb">
-                        @else
-                            <div class="book-cover-placeholder">
-                                <i class="fas fa-book"></i>
-                            </div>
-                        @endif
+                        <div class="book-cover-thumb-container">
+                            @if($book->cover_image && file_exists(public_path('storage/' . $book->cover_image)))
+                                <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="book-cover-thumb">
+                            @else
+                                <div class="book-cover-placeholder">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                            @endif
+                        </div>
                     </td>
                     <td>
                         <strong>{{ $book->title }}</strong><br>

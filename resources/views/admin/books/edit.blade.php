@@ -94,8 +94,10 @@
                         <label class="form-label">Cover Gambar</label>
                         <input type="file" name="cover_image" class="form-control" accept="image/*">
                         @if($book->cover_image)
-                            <small class="text-muted">Cover saat ini:</small><br>
-                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" style="width: 100px; height: 140px; object-fit: cover;" class="mt-2">
+                            <small class="text-muted d-block mb-2">Cover saat ini:</small>
+                            <div style="width: 100px; height: 140px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);">
+                                <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                            </div>
                         @endif
                     </div>
                 </div>

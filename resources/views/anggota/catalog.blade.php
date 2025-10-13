@@ -79,7 +79,7 @@
     .book-card {
         background: white;
         border-radius: 16px;
-        overflow: hidden;
+        overflow: visible;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         transition: all 0.3s ease;
         border: 1px solid #e2e8f0;
@@ -93,16 +93,37 @@
         box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
     }
 
+    .book-card:hover .book-cover-shape {
+        transform: scale(1.05);
+    }
+
+    .book-cover-container-catalog {
+        padding: 20px 20px 10px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .book-cover-shape {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2/3;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 
+            0 10px 30px rgba(139, 92, 246, 0.15),
+            0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
     .book-cover {
         width: 100%;
-        height: 320px;
+        height: 100%;
         object-fit: cover;
         background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
     }
 
     .book-cover-placeholder {
         width: 100%;
-        height: 320px;
+        height: 100%;
         background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
         display: flex;
         align-items: center;
@@ -297,13 +318,20 @@
     <div class="books-grid">
         @foreach($books as $book)
         <div class="book-card">
-            @if($book->cover_image)
-                <img src="{{ asset('storage/' . $book->cover_image) }}" class="book-cover" alt="{{ $book->title }}">
-            @else
-                <div class="book-cover-placeholder">
-                    <i class="fas fa-book fa-5x"></i>
+            <div class="book-cover-container-catalog">
+                <div class="book-cover-shape">
+                    @if($book->cover_image && file_exists(public_path('storage/' . $book->cover_image)))
+                        <img src="{{ asset('storage/' . $book->cover_image) }}" class="book-cover" alt="{{ $book->title }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="book-cover-placeholder" style="display: none;">
+                            <i class="fas fa-book fa-5x"></i>
+                        </div>
+                    @else
+                        <div class="book-cover-placeholder">
+                            <i class="fas fa-book fa-5x"></i>
+                        </div>
+                    @endif
                 </div>
-            @endif
+            </div>
             <div class="book-card-body">
                 <span class="book-id-badge">ID: {{ $book->id }}</span>
                 <h6 class="book-title">{{ Str::limit($book->title, 50) }}</h6>
