@@ -406,6 +406,11 @@
                 <span>Kelola User</span>
             </a>
 
+            <a href="{{ route('admin.extensions') }}" class="menu-item {{ request()->routeIs('admin.extensions*') ? 'active' : '' }}">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Perpanjangan</span>
+            </a>
+
             <div class="menu-section-title">Reports</div>
             
             <a href="{{ route('admin.reports') }}" class="menu-item {{ request()->routeIs('admin.reports') ? 'active' : '' }}">

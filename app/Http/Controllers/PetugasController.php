@@ -7,6 +7,8 @@ use App\Models\Borrowing;
 use App\Models\User;
 use App\Models\Announcement;
 use App\Models\Book;
+use App\Models\ExtensionRequest;
+use Carbon\Carbon;
 
 class PetugasController extends Controller
 {
@@ -309,5 +311,79 @@ class PetugasController extends Controller
         $borrowings = $query->get();
 
         return view('petugas.laporan-buku-dipinjam', compact('borrowings'));
+    }
+
+    // Extension Requests Management
+    public function extensions(Request $request)
+    {
+        $query = ExtensionRequest::with(['borrowing.book', 'user', 'processedBy']);
+        
+        // Filter by status
+        if ($request->has('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+        
+        $extensions = $query->latest()->paginate(15);
+        
+        // Count statistics
+        $pendingCount = ExtensionRequest::where('status', 'pending')->count();
+        $approvedCount = ExtensionRequest::where('status', 'approved')->count();
+        $rejectedCount = ExtensionRequest::where('status', 'rejected')->count();
+        
+        return view('petugas.extensions.index', compact('extensions', 'pendingCount', 'approvedCount', 'rejectedCount'));
+    }
+
+    public function approveExtension($id)
+    {
+        $extension = ExtensionRequest::with('borrowing')->findOrFail($id);
+        
+        if ($extension->status !== 'pending') {
+            return back()->with('error', 'Permintaan perpanjangan ini sudah diproses.');
+        }
+        
+        $borrowing = $extension->borrowing;
+        
+        // Validasi: peminjaman harus masih approved dan belum dikembalikan
+        if ($borrowing->status !== 'approved' || $borrowing->return_date !== null) {
+            return back()->with('error', 'Peminjaman ini tidak dapat diperpanjang karena sudah dikembalikan atau batal.');
+        }
+        
+        // Update due_date dengan menambahkan hari yang diminta
+        $newDueDate = Carbon::parse($borrowing->due_date)->addDays($extension->requested_days);
+        
+        $borrowing->update([
+            'due_date' => $newDueDate,
+        ]);
+        
+        // Update extension request status
+        $extension->update([
+            'status' => 'approved',
+            'processed_by' => auth()->id(),
+            'processed_at' => now(),
+        ]);
+        
+        return back()->with('success', 'Permintaan perpanjangan disetujui. Tanggal jatuh tempo baru: ' . $newDueDate->format('d/m/Y'));
+    }
+
+    public function rejectExtension(Request $request, $id)
+    {
+        $extension = ExtensionRequest::findOrFail($id);
+        
+        if ($extension->status !== 'pending') {
+            return back()->with('error', 'Permintaan perpanjangan ini sudah diproses.');
+        }
+        
+        $validated = $request->validate([
+            'rejection_reason' => 'required|string|max:500',
+        ]);
+        
+        $extension->update([
+            'status' => 'rejected',
+            'processed_by' => auth()->id(),
+            'processed_at' => now(),
+            'rejection_reason' => $validated['rejection_reason'],
+        ]);
+        
+        return back()->with('success', 'Permintaan perpanjangan ditolak.');
     }
 }

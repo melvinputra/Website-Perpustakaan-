@@ -45,4 +45,16 @@ class Borrowing extends Model
     {
         return $this->belongsTo(User::class, 'processed_by');
     }
+
+    // Relasi ke extension requests
+    public function extensionRequests()
+    {
+        return $this->hasMany(ExtensionRequest::class);
+    }
+
+    // Get latest extension request
+    public function latestExtensionRequest()
+    {
+        return $this->hasOne(ExtensionRequest::class)->latestOfMany();
+    }
 }

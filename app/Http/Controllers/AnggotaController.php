@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Book;
 use App\Models\Borrowing;
 use App\Models\Announcement;
+use App\Models\ExtensionRequest;
 
 class AnggotaController extends Controller
 {
@@ -182,5 +183,54 @@ class AnggotaController extends Controller
             ->get();
 
         return view('anggota.unreturned', compact('borrowings'));
+    }
+
+    // Request Extension
+    public function requestExtension(Request $request, $id)
+    {
+        $borrowing = Borrowing::findOrFail($id);
+        
+        // Validasi: hanya pemilik peminjaman yang bisa mengajukan
+        if ($borrowing->user_id !== auth()->id()) {
+            return back()->with('error', 'Anda tidak memiliki akses untuk mengajukan perpanjangan ini.');
+        }
+        
+        // Validasi: hanya bisa extend jika status approved dan belum dikembalikan
+        if ($borrowing->status !== 'approved' || $borrowing->return_date !== null) {
+            return back()->with('error', 'Peminjaman ini tidak dapat diperpanjang.');
+        }
+        
+        // Validasi: cek apakah sudah ada permintaan pending
+        $existingRequest = ExtensionRequest::where('borrowing_id', $borrowing->id)
+            ->where('status', 'pending')
+            ->first();
+        
+        if ($existingRequest) {
+            return back()->with('error', 'Anda sudah memiliki permintaan perpanjangan yang sedang diproses untuk peminjaman ini.');
+        }
+        
+        // Validasi: maksimal 2x perpanjangan yang disetujui
+        $approvedExtensions = ExtensionRequest::where('borrowing_id', $borrowing->id)
+            ->where('status', 'approved')
+            ->count();
+        
+        if ($approvedExtensions >= 2) {
+            return back()->with('error', 'Peminjaman ini sudah mencapai batas maksimal perpanjangan (2x).');
+        }
+        
+        $validated = $request->validate([
+            'requested_days' => 'required|integer|in:3,5,7',
+            'reason' => 'required|string|max:500',
+        ]);
+        
+        ExtensionRequest::create([
+            'borrowing_id' => $borrowing->id,
+            'user_id' => auth()->id(),
+            'requested_days' => $validated['requested_days'],
+            'reason' => $validated['reason'],
+            'status' => 'pending',
+        ]);
+        
+        return back()->with('success', 'Permintaan perpanjangan berhasil dikirim. Silakan tunggu persetujuan dari admin/petugas.');
     }
 }

@@ -406,6 +406,11 @@
                 <span>Kelola Pengumuman</span>
             </a>
 
+            <a href="{{ route('petugas.extensions') }}" class="menu-item {{ request()->routeIs('petugas.extensions*') ? 'active' : '' }}">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Perpanjangan</span>
+            </a>
+
             <div class="menu-section-title">Users</div>
             
             <a href="{{ route('petugas.members') }}" class="menu-item {{ request()->routeIs('petugas.members*') ? 'active' : '' }}">

@@ -198,6 +198,30 @@
         color: white;
     }
 
+    /* Extension Button */
+    .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Modal Styling */
+    .modal-content {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        border-radius: 16px 16px 0 0;
+        padding: 20px 25px;
+    }
+
     /* Pagination */
     .pagination {
         justify-content: center;
@@ -267,6 +291,7 @@
                         <th style="width: 130px;">Tanggal Kembali</th>
                         <th style="width: 140px;">Status</th>
                         <th style="width: 100px; text-align: center;">Catatan</th>
+                        <th style="width: 120px; text-align: center;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -321,6 +346,30 @@
                                 <span style="color: #cbd5e1;">-</span>
                             @endif
                         </td>
+                        <td style="text-align: center;">
+                            @if($borrowing->status == 'approved' && !$borrowing->return_date)
+                                @php
+                                    $hasPendingExtension = $borrowing->extensionRequests()->where('status', 'pending')->exists();
+                                    $approvedExtensions = $borrowing->extensionRequests()->where('status', 'approved')->count();
+                                @endphp
+                                
+                                @if($hasPendingExtension)
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-clock"></i> Menunggu
+                                    </span>
+                                @elseif($approvedExtensions >= 2)
+                                    <span class="badge bg-secondary" data-bs-toggle="tooltip" title="Maksimal 2x perpanjangan">
+                                        <i class="fas fa-ban"></i> Max
+                                    </span>
+                                @else
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#extendModal{{ $borrowing->id }}">
+                                        <i class="fas fa-calendar-plus"></i> Perpanjang
+                                    </button>
+                                @endif
+                            @else
+                                <span style="color: #cbd5e1;">-</span>
+                            @endif
+                        </td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -343,6 +392,83 @@
         </div>
     @endif
 </div>
+
+<!-- Extension Modals -->
+@foreach($borrowings as $borrowing)
+    @if($borrowing->status == 'approved' && !$borrowing->return_date)
+        <div class="modal fade" id="extendModal{{ $borrowing->id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">
+                            <i class="fas fa-calendar-plus me-2"></i>
+                            Ajukan Perpanjangan Peminjaman
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form action="{{ route('anggota.borrowings.request-extension', $borrowing->id) }}" method="POST">
+                        @csrf
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Informasi Buku</label>
+                                <div class="p-3 bg-light rounded">
+                                    <div class="fw-bold text-dark">{{ $borrowing->book->title }}</div>
+                                    <div class="text-muted small">{{ $borrowing->book->author }}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Tanggal Jatuh Tempo Saat Ini</label>
+                                <div class="p-2 bg-warning bg-opacity-10 rounded text-center">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    <span class="fw-bold">{{ $borrowing->due_date->format('d F Y') }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="requested_days{{ $borrowing->id }}" class="form-label fw-bold">
+                                    Pilih Durasi Perpanjangan <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="requested_days{{ $borrowing->id }}" name="requested_days" required>
+                                    <option value="">-- Pilih Durasi --</option>
+                                    <option value="3">3 Hari</option>
+                                    <option value="5">5 Hari</option>
+                                    <option value="7">7 Hari</option>
+                                </select>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle"></i>
+                                    Tanggal jatuh tempo akan otomatis diperpanjang sesuai pilihan Anda
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="reason{{ $borrowing->id }}" class="form-label fw-bold">
+                                    Alasan Perpanjangan <span class="text-danger">*</span>
+                                </label>
+                                <textarea class="form-control" id="reason{{ $borrowing->id }}" name="reason" rows="3" required placeholder="Jelaskan alasan Anda mengajukan perpanjangan..."></textarea>
+                                <div class="form-text">Maksimal 500 karakter</div>
+                            </div>
+                            
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                <strong>Catatan:</strong> Maksimal perpanjangan adalah <strong>2 kali</strong> per peminjaman. Permintaan akan diproses oleh admin/petugas.
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Kirim Permintaan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
+@endforeach
+
 @endsection
 
 @push('scripts')

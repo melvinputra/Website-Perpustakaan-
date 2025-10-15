@@ -54,6 +54,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('admin.users.edit');
     Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('admin.users.update');
     Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
+    
+    // Extension Requests Management
+    Route::get('/extensions', [AdminController::class, 'extensions'])->name('admin.extensions');
+    Route::post('/extensions/{id}/approve', [AdminController::class, 'approveExtension'])->name('admin.extensions.approve');
+    Route::post('/extensions/{id}/reject', [AdminController::class, 'rejectExtension'])->name('admin.extensions.reject');
 });
 
 // Petugas Routes
@@ -76,6 +81,11 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->group(function (
     Route::get('/members', [PetugasController::class, 'members'])->name('petugas.members');
     Route::get('/members/{id}', [PetugasController::class, 'memberDetail'])->name('petugas.members.detail');
     
+    // Extension Requests Management
+    Route::get('/extensions', [PetugasController::class, 'extensions'])->name('petugas.extensions');
+    Route::post('/extensions/{id}/approve', [PetugasController::class, 'approveExtension'])->name('petugas.extensions.approve');
+    Route::post('/extensions/{id}/reject', [PetugasController::class, 'rejectExtension'])->name('petugas.extensions.reject');
+    
     // Reports
     Route::get('/reports', [PetugasController::class, 'reports'])->name('petugas.reports');
     Route::get('/laporan-buku-dipinjam', [PetugasController::class, 'laporanBukuDipinjam'])->name('petugas.laporan.buku-dipinjam');
@@ -91,4 +101,7 @@ Route::middleware(['auth', 'role:anggota'])->prefix('anggota')->group(function (
     Route::get('/history', [AnggotaController::class, 'history'])->name('anggota.history');
     Route::get('/unreturned', [AnggotaController::class, 'unreturned'])->name('anggota.unreturned');
     Route::get('/report', [AnggotaController::class, 'report'])->name('anggota.report');
+    
+    // Extension Requests
+    Route::post('/borrowings/{id}/request-extension', [AnggotaController::class, 'requestExtension'])->name('anggota.borrowings.request-extension');
 });
