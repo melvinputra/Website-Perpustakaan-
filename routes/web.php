@@ -5,10 +5,20 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PetugasController;
 use App\Http\Controllers\AnggotaController;
+use App\Models\Book;
+use App\Models\User;
+use App\Models\Borrowing;
 
 // Landing Page
 Route::get('/', function () {
-    return view('landing');
+    $totalBooks = Book::count();
+    $totalMembers = User::where('role', 'anggota')->count();
+    $totalBorrowings = Borrowing::count();
+    $monthlyBorrowings = Borrowing::whereMonth('borrow_date', now()->month)
+        ->whereYear('borrow_date', now()->year)
+        ->count();
+    
+    return view('landing', compact('totalBooks', 'totalMembers', 'totalBorrowings', 'monthlyBorrowings'));
 })->name('landing');
 
 // Auth Routes - Admin
@@ -90,6 +100,11 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->group(function (
     Route::get('/reports', [PetugasController::class, 'reports'])->name('petugas.reports');
     Route::get('/laporan-buku-dipinjam', [PetugasController::class, 'laporanBukuDipinjam'])->name('petugas.laporan.buku-dipinjam');
     Route::get('/laporan-belum-kembali', [PetugasController::class, 'laporanBelumKembali'])->name('petugas.laporan.belum-kembali');
+    
+    // Profile Management
+    Route::get('/profile', [PetugasController::class, 'profile'])->name('petugas.profile');
+    Route::put('/profile', [PetugasController::class, 'updateProfile'])->name('petugas.profile.update');
+    Route::put('/profile/password', [PetugasController::class, 'updatePassword'])->name('petugas.profile.password');
 });
 
 // Anggota Routes
@@ -102,6 +117,12 @@ Route::middleware(['auth', 'role:anggota'])->prefix('anggota')->group(function (
     Route::get('/unreturned', [AnggotaController::class, 'unreturned'])->name('anggota.unreturned');
     Route::get('/report', [AnggotaController::class, 'report'])->name('anggota.report');
     
-    // Extension Requests
+    // Borrowing Actions
     Route::post('/borrowings/{id}/request-extension', [AnggotaController::class, 'requestExtension'])->name('anggota.borrowings.request-extension');
+    Route::post('/borrowings/{id}/return', [AnggotaController::class, 'returnBook'])->name('anggota.borrowings.return');
+    
+    // Profile Management
+    Route::get('/profile', [AnggotaController::class, 'profile'])->name('anggota.profile');
+    Route::put('/profile', [AnggotaController::class, 'updateProfile'])->name('anggota.profile.update');
+    Route::put('/profile/password', [AnggotaController::class, 'updatePassword'])->name('anggota.profile.password');
 });

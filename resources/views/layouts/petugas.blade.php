@@ -417,6 +417,11 @@
                 <i class="fas fa-users"></i>
                 <span>Daftar Anggota</span>
             </a>
+
+            <a href="{{ route('petugas.profile') }}" class="menu-item {{ request()->routeIs('petugas.profile*') ? 'active' : '' }}">
+                <i class="fas fa-user-circle"></i>
+                <span>Profil Saya</span>
+            </a>
         </div>
 
         <div class="sidebar-user">

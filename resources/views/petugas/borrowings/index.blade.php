@@ -340,7 +340,7 @@
                     <td>
                         @if($borrowing->status == 'pending')
                             <div class="action-buttons">
-                                <form action="{{ route('petugas.borrowings.approve', $borrowing) }}" method="POST" class="m-0">
+                                <form action="{{ route('petugas.borrowings.approve', $borrowing->id) }}" method="POST" class="m-0">
                                     @csrf
                                     <button type="submit" class="btn-action btn-approve" onclick="return confirm('Setujui peminjaman ini?')">
                                         <i class="fas fa-check"></i>
@@ -357,7 +357,7 @@
                             <div class="modal fade" id="rejectModal{{ $borrowing->id }}" tabindex="-1">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
-                                        <form action="{{ route('petugas.borrowings.reject', $borrowing) }}" method="POST">
+                                        <form action="{{ route('petugas.borrowings.reject', $borrowing->id) }}" method="POST">
                                             @csrf
                                             <div class="modal-header">
                                                 <h5 class="modal-title">Tolak Peminjaman</h5>
@@ -379,7 +379,7 @@
                             </div>
                         @elseif($borrowing->status == 'approved')
                             <div class="action-buttons">
-                                <form action="{{ route('petugas.borrowings.return', $borrowing) }}" method="POST" class="m-0">
+                                <form action="{{ route('petugas.borrowings.return', $borrowing->id) }}" method="POST" class="m-0">
                                     @csrf
                                     <button type="submit" class="btn-action btn-return" onclick="return confirm('Proses pengembalian buku ini?')">
                                         <i class="fas fa-undo"></i>

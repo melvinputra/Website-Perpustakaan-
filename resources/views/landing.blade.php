@@ -750,21 +750,18 @@
             <div class="container">
                 <div class="stats-container">
                     <div class="stat-item">
-                        <div class="stat-number">5000+</div>
+                        <div class="stat-number">{{ $totalBooks }}+</div>
                         <div class="stat-label">Koleksi Buku</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-number">1200+</div>
+                        <div class="stat-number">{{ $totalMembers }}+</div>
                         <div class="stat-label">Anggota Aktif</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-number">800+</div>
-                        <div class="stat-label">Transaksi/Bulan</div>
+                        <div class="stat-number">{{ $monthlyBorrowings }}+</div>
+                        <div class="stat-label">Transaksi Bulan Ini</div>
                     </div>
-                    <div class="stat-item">
-                        <div class="stat-number">4.8</div>
-                        <div class="stat-label">Rating Kepuasan</div>
-                    </div>
+                    
                 </div>
             </div>
         </section>

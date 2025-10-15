@@ -291,7 +291,7 @@
                         <th style="width: 130px;">Tanggal Kembali</th>
                         <th style="width: 140px;">Status</th>
                         <th style="width: 100px; text-align: center;">Catatan</th>
-                        <th style="width: 120px; text-align: center;">Aksi</th>
+                        <th style="width: 220px; text-align: center;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -348,24 +348,34 @@
                         </td>
                         <td style="text-align: center;">
                             @if($borrowing->status == 'approved' && !$borrowing->return_date)
-                                @php
-                                    $hasPendingExtension = $borrowing->extensionRequests()->where('status', 'pending')->exists();
-                                    $approvedExtensions = $borrowing->extensionRequests()->where('status', 'approved')->count();
-                                @endphp
-                                
-                                @if($hasPendingExtension)
-                                    <span class="badge bg-warning text-dark">
-                                        <i class="fas fa-clock"></i> Menunggu
-                                    </span>
-                                @elseif($approvedExtensions >= 2)
-                                    <span class="badge bg-secondary" data-bs-toggle="tooltip" title="Maksimal 2x perpanjangan">
-                                        <i class="fas fa-ban"></i> Max
-                                    </span>
-                                @else
-                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#extendModal{{ $borrowing->id }}">
-                                        <i class="fas fa-calendar-plus"></i> Perpanjang
-                                    </button>
-                                @endif
+                                <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
+                                    @php
+                                        $hasPendingExtension = $borrowing->extensionRequests()->where('status', 'pending')->exists();
+                                        $approvedExtensions = $borrowing->extensionRequests()->where('status', 'approved')->count();
+                                    @endphp
+                                    
+                                    @if($hasPendingExtension)
+                                        <span class="badge bg-warning text-dark" style="padding: 6px 12px;">
+                                            <i class="fas fa-clock"></i> Menunggu
+                                        </span>
+                                    @elseif($approvedExtensions >= 2)
+                                        <span class="badge bg-secondary" data-bs-toggle="tooltip" title="Maksimal 2x perpanjangan" style="padding: 6px 12px;">
+                                            <i class="fas fa-ban"></i> Max
+                                        </span>
+                                    @else
+                                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#extendModal{{ $borrowing->id }}" style="white-space: nowrap;">
+                                            <i class="fas fa-calendar-plus"></i> Perpanjang
+                                        </button>
+                                    @endif
+                                    
+                                    <!-- Tombol Kembalikan -->
+                                    <form action="{{ route('anggota.borrowings.return', $borrowing->id) }}" method="POST" style="margin: 0;">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Apakah Anda yakin ingin mengembalikan buku ini?')" style="white-space: nowrap;">
+                                            <i class="fas fa-undo"></i> Kembalikan
+                                        </button>
+                                    </form>
+                                </div>
                             @else
                                 <span style="color: #cbd5e1;">-</span>
                             @endif

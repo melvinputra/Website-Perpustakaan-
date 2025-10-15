@@ -43,8 +43,10 @@ class PetugasController extends Controller
         return view('petugas.borrowings.index', compact('borrowings'));
     }
 
-    public function approveBorrowing(Borrowing $borrowing)
+    public function approveBorrowing($id)
     {
+        $borrowing = Borrowing::findOrFail($id);
+        
         if ($borrowing->status !== 'pending') {
             return back()->with('error', 'Peminjaman ini sudah diproses.');
         }
@@ -76,8 +78,10 @@ class PetugasController extends Controller
         return back()->with('success', 'Peminjaman berhasil disetujui. Buku ID: ' . $book->id . ' - ' . $book->title);
     }
 
-    public function rejectBorrowing(Request $request, Borrowing $borrowing)
+    public function rejectBorrowing(Request $request, $id)
     {
+        $borrowing = Borrowing::findOrFail($id);
+        
         if ($borrowing->status !== 'pending') {
             return back()->with('error', 'Peminjaman ini sudah diproses.');
         }
@@ -97,8 +101,10 @@ class PetugasController extends Controller
         return back()->with('success', 'Peminjaman ditolak dengan alasan: ' . $validated['notes']);
     }
 
-    public function returnBorrowing(Borrowing $borrowing)
+    public function returnBook($id)
     {
+        $borrowing = Borrowing::findOrFail($id);
+        
         if ($borrowing->status !== 'approved') {
             return back()->with('error', 'Peminjaman tidak valid untuk dikembalikan.');
         }
@@ -385,5 +391,62 @@ class PetugasController extends Controller
         ]);
         
         return back()->with('success', 'Permintaan perpanjangan ditolak.');
+    }
+
+    // Profile Management
+    public function profile()
+    {
+        $user = auth()->user();
+        return view('petugas.profile', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = auth()->user();
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:15',
+            'address' => 'nullable|string|max:500',
+            'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+
+        // Handle profile photo upload
+        if ($request->hasFile('profile_photo')) {
+            // Delete old photo if exists
+            if ($user->profile_photo && \Storage::disk('public')->exists($user->profile_photo)) {
+                \Storage::disk('public')->delete($user->profile_photo);
+            }
+
+            // Store new photo
+            $path = $request->file('profile_photo')->store('profile-photos', 'public');
+            $validated['profile_photo'] = $path;
+        }
+
+        $user->update($validated);
+
+        return back()->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'current_password' => 'required',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $user = auth()->user();
+
+        // Check current password
+        if (!\Hash::check($validated['current_password'], $user->password)) {
+            return back()->withErrors(['current_password' => 'Password saat ini tidak sesuai.']);
+        }
+
+        $user->update([
+            'password' => \Hash::make($validated['password']),
+        ]);
+
+        return back()->with('success', 'Password berhasil diubah!');
     }
 }

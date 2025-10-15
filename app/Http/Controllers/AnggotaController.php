@@ -233,4 +233,88 @@ class AnggotaController extends Controller
         
         return back()->with('success', 'Permintaan perpanjangan berhasil dikirim. Silakan tunggu persetujuan dari admin/petugas.');
     }
+
+    // Return Book by Member
+    public function returnBook($id)
+    {
+        $borrowing = Borrowing::findOrFail($id);
+        
+        // Validasi: hanya pemilik peminjaman yang bisa mengembalikan
+        if ($borrowing->user_id !== auth()->id()) {
+            return back()->with('error', 'Anda tidak memiliki akses untuk mengembalikan buku ini.');
+        }
+        
+        // Validasi: hanya bisa return jika status approved dan belum dikembalikan
+        if ($borrowing->status !== 'approved' || $borrowing->return_date !== null) {
+            return back()->with('error', 'Peminjaman ini tidak dapat dikembalikan.');
+        }
+        
+        // Update status dan tanggal pengembalian
+        $borrowing->update([
+            'status' => 'returned',
+            'return_date' => now(),
+        ]);
+        
+        // Tambah stok buku kembali
+        $borrowing->book->increment('available');
+        
+        return back()->with('success', 'Buku berhasil dikembalikan. Terima kasih telah mengembalikan buku tepat waktu!');
+    }
+
+    // Profile Management
+    public function profile()
+    {
+        $user = auth()->user();
+        return view('anggota.profile', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = auth()->user();
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:15',
+            'address' => 'nullable|string|max:500',
+            'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+
+        // Handle profile photo upload
+        if ($request->hasFile('profile_photo')) {
+            // Delete old photo if exists
+            if ($user->profile_photo && \Storage::disk('public')->exists($user->profile_photo)) {
+                \Storage::disk('public')->delete($user->profile_photo);
+            }
+
+            // Store new photo
+            $path = $request->file('profile_photo')->store('profile-photos', 'public');
+            $validated['profile_photo'] = $path;
+        }
+
+        $user->update($validated);
+
+        return back()->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'current_password' => 'required',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $user = auth()->user();
+
+        // Check current password
+        if (!\Hash::check($validated['current_password'], $user->password)) {
+            return back()->withErrors(['current_password' => 'Password saat ini tidak sesuai.']);
+        }
+
+        $user->update([
+            'password' => \Hash::make($validated['password']),
+        ]);
+
+        return back()->with('success', 'Password berhasil diubah!');
+    }
 }

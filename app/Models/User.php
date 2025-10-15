@@ -25,6 +25,7 @@ class User extends Authenticatable
         'phone',
         'address',
         'membership_date',
+        'profile_photo',
     ];
 
     /**
@@ -81,5 +82,18 @@ class User extends Authenticatable
     public function announcements()
     {
         return $this->hasMany(Announcement::class, 'created_by');
+    }
+
+    /**
+     * Get the user's profile photo URL.
+     */
+    public function getProfilePhotoUrlAttribute()
+    {
+        if ($this->profile_photo) {
+            return asset('storage/' . $this->profile_photo);
+        }
+        
+        // Default avatar SVG
+        return asset('images/default-avatar.svg');
     }
 }

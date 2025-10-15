@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <title>@yield('title') - BookHive Member</title>
+    <title>@yield('title') - Perpus Member</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -297,7 +297,7 @@
                     <i class="fas fa-book-reader"></i>
                 </div>
                 <div class="sidebar-brand-text">
-                    <h4>BookHive</h4>
+                    <h4>Library</h4>
                     <p>Member Portal</p>
                 </div>
             </a>
@@ -316,6 +316,10 @@
             <a href="{{ route('anggota.history') }}" class="menu-item {{ request()->routeIs('anggota.history') ? 'active' : '' }}">
                 <i class="fas fa-history"></i>
                 <span>Riwayat Peminjaman</span>
+            </a>
+            <a href="{{ route('anggota.profile') }}" class="menu-item {{ request()->routeIs('anggota.profile*') ? 'active' : '' }}">
+                <i class="fas fa-user-circle"></i>
+                <span>Profil Saya</span>
             </a>
         </div>
 
@@ -345,7 +349,7 @@
         <div class="topbar">
             <div class="topbar-left">
                 <h5>@yield('title')</h5>
-                <p>Selamat datang di portal anggota BookHive</p>
+                <p>Selamat datang di portal anggota perpus</p>
             </div>
             <div class="topbar-right">
                 <div class="topbar-time">

@@ -475,7 +475,7 @@
 
         <!-- Footer -->
         <footer style="padding: 20px 30px; background: white; border-top: 1px solid #e2e8f0; text-align: center; color: #64748b; font-size: 0.85rem;">
-            <p class="mb-0">© 2024 BookHive - Perpustakaan Digital. All rights reserved.</p>
+            <p class="mb-0">© 2024 perpuskigo - Perpustakaan Digital. All rights reserved.</p>
         </footer>
     </div>
 
